@@ -44,4 +44,5 @@ using System; using System.Net.Http; using System.Diagnostics; using System.Text
  void AboutMenu_Click(object sender,RoutedEventArgs e) => MainTabs.SelectedIndex=2;
  void CheckUpdatesMenu_Click(object sender,RoutedEventArgs e) { MainTabs.SelectedIndex=2; CheckUpdates_Click(sender,e); }
  void OpenProject_Click(object sender,RoutedEventArgs e) { Process.Start(new ProcessStartInfo("https://github.com/Brcak/ConsoleUARTPro"){UseShellExecute=true}); }
+ void WiringGuide_Click(object sender,RoutedEventArgs e) { new WiringGuide{Owner=this}.ShowDialog(); }
  record Prefs(int Mode,bool Database,bool Pico,bool Esp,bool Pi,bool Boardview,bool Thermal,bool Logic); }
