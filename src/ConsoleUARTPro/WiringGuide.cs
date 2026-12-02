@@ -30,6 +30,9 @@ public sealed class WiringGuide : Window
         foreach(var box in new[]{rx,tx,ground}){foreach(var color in new[]{"Not assigned","Black","White","Green","Blue","Yellow","Orange","Red","Brown","Purple","Gray"})box.Items.Add(color);box.SelectedIndex=0;box.SelectionChanged+=(_,_)=>RefreshLegend();}
         var import=new Button{Content="Import board photo",Padding=new Thickness(10,5,10,5)};import.Click+=(_,_)=>ImportPhoto();row.Children.Add(import);top.Children.Add(row);
         top.Children.Add(new TextBlock{Text="Verify the adapter pin labels and console logic voltage. RX-only: adapter RX connects to verified board TX; GND to verified ground. Leave adapter TX and VCC disconnected.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,10)});
+        var reference=new Button{Content="View annotated UART solder-pad photographs",Padding=new Thickness(10,5,10,5),HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,0,0,8)};
+        reference.Click+=(_,_)=>{try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://consoleservicetool.com/tsb/sony/playstation5/uart/pinouts"){UseShellExecute=true});}catch(Exception ex){status.Text=ex.Message;}};
+        top.Children.Add(reference);
         top.Children.Add(legend);top.Children.Add(status);
         root.Children.Add(new Border{BorderBrush=Brushes.Gray,BorderThickness=new Thickness(1),Margin=new Thickness(0,12,0,0),Child=photo});
         Content=root;board.SelectionChanged+=(_,_)=>LoadPhoto();board.SelectedIndex=0;RefreshLegend();
