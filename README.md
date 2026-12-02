@@ -4,6 +4,12 @@ Python-free Windows C#/.NET console UART diagnostic utility.
 
 ## Download Setup.exe
 
+**[Download the public Windows installer (EXE)](https://github.com/Brcak/ConsoleUARTPro/releases/latest/download/ConsoleUARTPro-Setup.exe)** — available once the public release workflow completes. No GitHub sign-in required for public releases.
+
+[Public releases and SHA256 checksums](https://github.com/Brcak/ConsoleUARTPro/releases/latest)
+
+### Backup download (GitHub Actions ZIP)
+
 **[Download ConsoleUARTPro-Setup.exe (ZIP)](https://github.com/Brcak/ConsoleUARTPro/actions/runs/46932427379/artifacts/15634369279)**
 
 1. Sign in to GitHub if prompted.
