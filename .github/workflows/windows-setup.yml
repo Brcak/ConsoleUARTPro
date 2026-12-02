@@ -2,10 +2,16 @@ name: Build Windows Setup EXE
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'src/**'
       - 'installer/**'
       - '.github/workflows/windows-setup.yml'
+permissions:
+  contents: write
+concurrency:
+  group: setup-release-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   setup:
     runs-on: windows-latest
@@ -36,3 +42,14 @@ jobs:
           name: ConsoleUARTPro-Setup
           path: ConsoleUARTPro-Setup.exe
           if-no-files-found: error
+      - name: Publish public installer release
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "build-${{ github.run_number }}"
+          $hash = (Get-FileHash ConsoleUARTPro-Setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  ConsoleUARTPro-Setup.exe" | Set-Content -Encoding ascii ConsoleUARTPro-Setup.exe.sha256
+          gh release create $tag ConsoleUARTPro-Setup.exe ConsoleUARTPro-Setup.exe.sha256 --target "${{ github.sha }}" --title "Console UART Pro build ${{ github.run_number }}" --notes "Windows x64 installer. Unsigned build; verify SHA256 before running." --latest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
