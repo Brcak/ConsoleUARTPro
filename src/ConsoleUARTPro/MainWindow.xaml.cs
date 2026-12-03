@@ -124,4 +124,5 @@ void Save_ClickPrefs(object sender,RoutedEventArgs e){var data=new Prefs(UpdateM
  void CheckUpdatesMenu_Click(object sender,RoutedEventArgs e) { MainTabs.SelectedIndex=2; CheckUpdates_Click(sender,e); }
  void OpenProject_Click(object sender,RoutedEventArgs e) { Process.Start(new ProcessStartInfo("https://github.com/Brcak/ConsoleUARTPro"){UseShellExecute=true}); }
  void WiringGuide_Click(object sender,RoutedEventArgs e) { new WiringGuide{Owner=this}.ShowDialog(); }
+ void StickTester_Click(object sender,RoutedEventArgs e) { new StickTester{Owner=this}.ShowDialog(); }
  record Prefs(int Mode,bool Database,bool Pico,bool Esp,bool Pi,bool Boardview,bool Thermal,bool Logic); }
