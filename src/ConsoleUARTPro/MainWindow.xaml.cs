@@ -61,8 +61,44 @@ void Save_ClickPrefs(object sender,RoutedEventArgs e){var data=new Prefs(UpdateM
      if(normalized<=current){UpdateCheckStatus.Text="You have the latest version ("+current+").";return;}
      UpdateCheckStatus.Text="Update available: "+tag;
      if(!IsLoaded || (!manual && (serial?.IsOpen==true || UpdateMode.SelectedIndex==0)))return;
-     if(MessageBox.Show("Version "+tag+" is available. Open the release page to download the installer? No installation will start automatically.","Console UART Pro update",MessageBoxButton.YesNo,MessageBoxImage.Information)==MessageBoxResult.Yes)
-       Process.Start(new ProcessStartInfo("https://github.com/Brcak/ConsoleUARTPro/releases/latest"){UseShellExecute=true});
+     if(!manual && UpdateMode.SelectedIndex==1)return;
+     if(serial?.IsOpen==true){UpdateCheckStatus.Text="Disconnect UART before installing updates.";return;}
+     if(MessageBox.Show("Version "+tag+" is available. Download the unsigned installer and verify its SHA-256 checksum?","Console UART Pro update",MessageBoxButton.YesNo,MessageBoxImage.Information)!=MessageBoxResult.Yes)return;
+     var assets=data?["assets"]?.AsArray();
+     var asset=assets?.FirstOrDefault(x=>x?["name"]?.GetValue<string>()=="ConsoleUARTPro-Setup.exe");
+     var digest=asset?["digest"]?.GetValue<string>()??"";
+     if(!System.Text.RegularExpressions.Regex.IsMatch(digest,@"^sha256:[a-fA-F0-9]{64}$"))throw new IOException("Release does not provide a valid SHA-256 digest.");
+     var url="https://github.com/Brcak/ConsoleUARTPro/releases/download/"+Uri.EscapeDataString(tag)+"/ConsoleUARTPro-Setup.exe";
+     var folder=Path.Combine(Path.GetTempPath(),"ConsoleUARTPro-update-"+Guid.NewGuid().ToString("N"));
+     Directory.CreateDirectory(folder);
+     var installer=Path.Combine(folder,"ConsoleUARTPro-Setup.exe");
+     bool launched=false;
+     try{
+       using var client=new HttpClient{Timeout=TimeSpan.FromMinutes(10)};
+       using var download=await client.GetAsync(url,HttpCompletionOption.ResponseHeadersRead);
+       download.EnsureSuccessStatusCode();
+       long total=download.Content.Headers.ContentLength??0, received=0;
+       const long limit=300L*1024*1024;
+       if(total>limit)throw new IOException("Installer exceeds download limit.");
+       using var timeout=new System.Threading.CancellationTokenSource(TimeSpan.FromMinutes(10));
+       await using(var input=await download.Content.ReadAsStreamAsync(timeout.Token))
+       await using(var output=new FileStream(installer,FileMode.CreateNew,FileAccess.Write,FileShare.None,65536,true)){
+         var buffer=new byte[65536];int count;
+         while((count=await input.ReadAsync(buffer.AsMemory(),timeout.Token))>0){
+           received+=count;if(received>limit)throw new IOException("Installer exceeds download limit.");
+           await output.WriteAsync(buffer.AsMemory(0,count),timeout.Token);
+           UpdateCheckStatus.Text=total>0?$"Downloading update: {received*100/total}%":$"Downloading update: {received/1048576.0:F1} MB";
+         }
+       }
+       string hash;
+       await using(var file=File.OpenRead(installer)){hash=Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(file));}
+       if(!string.Equals(hash,digest.Substring(7),StringComparison.OrdinalIgnoreCase))throw new IOException("Installer checksum mismatch.");
+       UpdateCheckStatus.Text="Download verified. Ready to install.";
+       if(!IsLoaded||serial?.IsOpen==true){UpdateCheckStatus.Text="Installation deferred: disconnect UART and check again.";return;}
+       if(MessageBox.Show("Checksum verified. The installer is unsigned. Save any important logs before continuing. Install now and close Console UART Pro?","Install update",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+       Process.Start(new ProcessStartInfo(installer){UseShellExecute=true});
+       launched=true;Close();
+     }finally{if(!launched){try{Directory.Delete(folder,true);}catch(IOException){}catch(UnauthorizedAccessException){}}}
    }catch(Exception ex){UpdateCheckStatus.Text="Update check failed: "+ex.Message;}
    finally{checkingUpdates=false;}
  }
