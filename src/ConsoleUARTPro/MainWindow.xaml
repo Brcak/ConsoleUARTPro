@@ -4,7 +4,7 @@
 <MenuItem Header="_File"><MenuItem Header="_Open UART log..." Click="OpenLog_Click"/><MenuItem Header="_Save UART log..." Click="Save_Click"/><Separator/><MenuItem Header="E_xit" Click="Exit_Click"/></MenuItem>
 <MenuItem Header="_Edit"><MenuItem Header="_Copy selected log text" Click="CopyLog_Click"/><MenuItem Header="_Clear log" Click="ClearLog_Click"/></MenuItem>
 <MenuItem Header="_Connection"><MenuItem Header="_Refresh ports" Click="Refresh_Click"/><MenuItem Header="_Connect RX" Click="Connect_Click"/><MenuItem Header="_Disconnect" Click="Disconnect_Click"/></MenuItem>
-<MenuItem Header="_Tools"><MenuItem Header="PS5 _Wiring Guide" Click="WiringGuide_Click"/><MenuItem Header="_Update &amp; component settings" Click="SettingsMenu_Click"/><MenuItem Header="Check for _updates" Click="CheckUpdatesMenu_Click"/></MenuItem>
+<MenuItem Header="_Tools"><MenuItem Header="Xbox Stick Calibration &amp; Test" Click="StickTester_Click"/><MenuItem Header="PS5 _Wiring Guide" Click="WiringGuide_Click"/><MenuItem Header="_Update &amp; component settings" Click="SettingsMenu_Click"/><MenuItem Header="Check for _updates" Click="CheckUpdatesMenu_Click"/></MenuItem>
 <MenuItem Header="_Help"><MenuItem Header="_About Console UART Pro" Click="AboutMenu_Click"/><MenuItem Header="_GitHub project" Click="OpenProject_Click"/></MenuItem>
 </Menu>
 <ToolBarTray DockPanel.Dock="Bottom" Background="#252D3C"><ToolBar Background="#252D3C" Foreground="White">
